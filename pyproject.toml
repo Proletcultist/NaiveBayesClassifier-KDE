@@ -1,0 +1,7 @@
+[project]
+name = "NaiveBayesClassifier-KDE"
+version = "0.1.0"
+description = "Implementation of Kernel Density Estimation for Naive Bayes"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
