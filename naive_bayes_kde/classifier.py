@@ -96,13 +96,7 @@ class NaiveBayesClassifier:
         for c in labels:
             self.priors[c] = float(len(Y[Y == c])) / len(Y)
 
-    def predict(self, x_test):
-        """
-        Predict the labels of testing set, using KDE.
-
-        :param x_test: Array of input data to make predictions.
-        :return: Predicted labels of the data.
-        """
+    def predict_proba(self, x_test):
         N, D = x_test.shape
         priors = self.priors
         K = len(priors)
@@ -116,9 +110,13 @@ class NaiveBayesClassifier:
         for c, p in priors.items():
             P[:, int(c)] = self.KDE(bw[int(c)], x_test, x_train[y_train == c]) * p
 
+        row_sums = P.sum(axis=1, keepdims=True)
+        return np.divide(P, row_sums, out=np.full_like(P, 1.0 / K), where=row_sums != 0)
+
+    def predict(self, x_test):
+        P = self.predict_proba(x_test)
         pred_y = np.argmax(P, axis=1)
         self.pred_y = pred_y
-
         return pred_y
 
     def accuracy(self, y_test):
